@@ -1,0 +1,2 @@
+6a3a0c72d7916b5852a4ef54de143dd9c17311615d1176c12796c70bd50884c8  local-ai-router-macos-linux-v0.1.0.zip
+6d0bbc36e7eed2223651594beed73f26831752824ef94edc1ab584536e07e3c4  local-ai-router-windows-v0.1.0.zip

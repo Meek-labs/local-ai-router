@@ -1,0 +1,51 @@
+name: Test and publish preview
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish_preview:
+        description: Publish the original v0.1.0 preview if absent
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest -v
+      - name: Verify original distribution checksums
+        run: cd release/v0.1.0 && sha256sum -c SHA256SUMS.txt
+  publish-preview:
+    needs: test
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'push' && github.event.before == 'b4ac8de8fc58a89cbb2872dcd6cd276ea3478116') || (github.event_name == 'workflow_dispatch' && inputs.publish_preview))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Publish original v0.1.0 prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release/v0.1.0
+          sha256sum -c SHA256SUMS.txt
+          if gh release view v0.1.0 >/dev/null 2>&1; then
+            echo "v0.1.0 already exists; no changes made."
+            exit 0
+          fi
+          gh release create v0.1.0 --target "$GITHUB_SHA" --title "v0.1.0 public preview" --prerelease --notes-file RELEASE_NOTES.md ./*.zip SHA256SUMS.txt

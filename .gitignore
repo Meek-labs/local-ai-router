@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.inference.lock
+*.log
+.env.*
+!.env.example
+*.sqlite*
+*.pem
+*.key

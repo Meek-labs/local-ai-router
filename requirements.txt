@@ -1,0 +1,2 @@
+# MCP Python SDK v1; the router uses its v1 FastMCP import.
+mcp==1.29.0
